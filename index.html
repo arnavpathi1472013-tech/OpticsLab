@@ -29,58 +29,8 @@
             }
         }
     </script>
-    <style>
-        /* Custom Range Slider Styling */
-        input[type=range] {
-            -webkit-appearance: none;
-            background: transparent;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 18px;
-            width: 18px;
-            border-radius: 50%;
-            background: #38bdf8;
-            cursor: pointer;
-            margin-top: -7px;
-            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
-            transition: transform 0.1s ease, background-color 0.15s ease;
-        }
-        input[type=range]::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-            background: #7dd3fc;
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: #334155;
-            border-radius: 999px;
-        }
-        input[type=range]:focus {
-            outline: none;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-
-        canvas {
-            touch-action: none; /* Prevent scrolling while dragging object on canvas */
-        }
-    </style>
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500/30">
 
@@ -118,7 +68,7 @@
             <button id="toggleGridBtn" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-sky-400 border border-slate-700/80 transition-colors" title="Toggle Grid & Rulers">
                 <i class="ph ph-grid-four text-lg"></i>
             </button>
-            <button id="toggleRaysBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/80 text-xs font-medium flex items-center gap-1.5 transition-colors" title="Toggle 3rd Ray (Center Ray)">
+            <button id="toggleRaysBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/80 text-xs font-medium flex items-center gap-1.5 transition-colors" title="Toggle 3rd Ray">
                 <i class="ph ph-ray text-amber-400 text-base"></i>
                 <span class="hidden md:inline">3rd Ray</span>
             </button>
@@ -305,42 +255,7 @@
         </aside>
     </main>
 
-    <script>
-        /**
-         * OpticsLab Ray Diagram Simulator
-         * Supports: Concave Mirror, Convex Mirror, Plane Mirror, Convex Lens, Concave Lens
-         * Uses standard New Cartesian Sign Convention:
-         * - Light travels from Left to Right.
-         * - Pole (P) / Optical Center (O) is at origin (0, 0).
-         * - Object is always placed on the left (u < 0).
-         */
-
-        const canvas = document.getElementById('opticsCanvas');
-        const ctx = canvas.getContext('2d');
-        const container = document.getElementById('canvasContainer');
-
-        // Application State
-        const state = {
-            type: 'concave-mirror', // 'concave-mirror', 'convex-mirror', 'plane-mirror', 'convex-lens', 'concave-lens'
-            uMag: 30,               // Magnitude of object distance in cm (actual u = -uMag)
-            fMag: 15,               // Magnitude of focal length in cm
-            objHeight: 6,           // Object height in cm
-            aperture: 24,           // Diameter/Height of mirror or lens in cm
-            isInfinity: false,      // Special preset state for object at infinity
-            showGrid: true,
-            showThirdRay: true,
-            pixelsPerCm: 9.5,       // Base zoom scale
-            isDraggingObj: false,
-            dragMode: null,         // 'move' or 'resize'
-            hoverMode: null
-        };
-
-        // DOM Elements
-        const objDistSlider = document.getElementById('objDistSlider');
-        const focalSlider = document.getElementById('focalSlider');
-        const objHeightSlider = document.getElementById('objHeightSlider');
-        const apertureSlider = document.getElementById('apertureSlider');
-        const focalLengthControl = document.getElementById('focalLengthControl');
-
-        const objDistVal = document.getElementById('objDistVal');
-        const focal
+    <!-- Simulation Engine Script -->
+    <script src="script.js"></script>
+</body>
+</html>
