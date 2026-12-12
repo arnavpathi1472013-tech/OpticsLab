@@ -14,6 +14,6 @@ border-radius: 3px;
 background: #475569;
 }
 ​/* Prevent mobile scroll while dragging object on canvas */
-canvas {
+::-canvas {
 touch-action: none;
 }
