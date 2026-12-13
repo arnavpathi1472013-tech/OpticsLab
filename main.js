@@ -1,6 +1,6 @@
 /**
  * main.js
- * Manages DOM sliders, presets, mouse/touch dragging on canvas, and initialization.
+ * Manages welcome modal, DOM sliders, presets, mouse/touch dragging on canvas, and initialization.
  */
 
 const objDistSlider = document.getElementById('objDistSlider');
@@ -17,6 +17,21 @@ const apertureVal = document.getElementById('apertureVal');
 const presetsGrid = document.getElementById('presetsGrid');
 const presetSectionTitle = document.getElementById('presetSectionTitle');
 const activeCaseBadge = document.getElementById('activeCaseBadge');
+
+// Welcome Modal Controls
+const welcomeModal = document.getElementById('welcomeModal');
+function closeWelcomeModal() {
+    welcomeModal.classList.add('opacity-0', 'pointer-events-none');
+    setTimeout(() => welcomeModal.classList.add('hidden'), 250);
+}
+function openWelcomeModal() {
+    welcomeModal.classList.remove('hidden');
+    requestAnimationFrame(() => welcomeModal.classList.remove('opacity-0', 'pointer-events-none'));
+}
+
+document.getElementById('launchSimBtn').addEventListener('click', closeWelcomeModal);
+document.getElementById('closeWelcomeBtn').addEventListener('click', closeWelcomeModal);
+document.getElementById('openAboutBtn').addEventListener('click', openWelcomeModal);
 
 function resizeCanvas() {
     const rect = container.getBoundingClientRect();
@@ -81,6 +96,35 @@ function applyPreset(preset) {
     render();
 }
 
+function getShortLocationBadge() {
+    const u = state.uMag;
+    const f = state.fMag;
+    if (state.isInfinity) {
+        if (state.type === 'plane-mirror') return 'At Infinity (∞)';
+        if (state.type === 'convex-lens') return 'At Focus (F₂)';
+        if (state.type === 'concave-lens') return 'At Focus (F₁)';
+        return 'At Principal Focus (F)';
+    }
+    if (state.type === 'plane-mirror') return `${u.toFixed(1)} cm Behind Mirror`;
+    if (state.type === 'concave-mirror') {
+        if (Math.abs(u - f) < 0.05) return 'At Infinity (∞)';
+        if (Math.abs(u - 2 * f) < 0.4) return 'At Center of Curvature (C)';
+        if (u > 2 * f) return 'Between F and C';
+        if (u > f && u < 2 * f) return 'Beyond C';
+        return 'Behind the Mirror';
+    }
+    if (state.type === 'convex-lens') {
+        if (Math.abs(u - f) < 0.05) return 'At Infinity (∞)';
+        if (Math.abs(u - 2 * f) < 0.4) return 'At 2F₂ (Opposite Side)';
+        if (u > 2 * f) return 'Between F₂ and 2F₂';
+        if (u > f && u < 2 * f) return 'Beyond 2F₂';
+        return 'Same Side as Object';
+    }
+    if (state.type === 'convex-mirror') return 'Between P & F (Behind)';
+    if (state.type === 'concave-lens') return 'Between O & F₁ (Same Side)';
+    return '';
+}
+
 function updateUI() {
     const optics = calculateOptics();
 
@@ -104,6 +148,9 @@ function updateUI() {
     const natureEl = document.getElementById('natureVal');
     const sizeEl = document.getElementById('relativeSizeVal');
     const descEl = document.getElementById('imageLocationDesc');
+    const locBadgeEl = document.getElementById('imageLocationBadge');
+
+    locBadgeEl.textContent = getShortLocationBadge();
 
     if (state.isInfinity) {
         document.getElementById('statV').textContent = `${optics.f > 0 ? '+' : ''}${optics.f.toFixed(1)} cm`;
