@@ -156,7 +156,7 @@ No package manager or bundler required! Just clone the repository and open `inde
 
 ```bash
 
-git clone https://github.com/YOUR_USERNAME/OpticalLab.git
+git clone https://github.com/arnavpathi1472013-tech/OpticalLab.git
 
 cd OpticalLab
 
