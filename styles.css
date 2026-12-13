@@ -1,19 +1,89 @@
-​/* Custom Scrollbar */
+/* Animated Hero Gradient Fonts for Welcome Popup */
+@keyframes gradientShift {
+0% {
+background-position: 0% 50%;
+}
+50% {
+background-position: 100% 50%;
+}
+100% {
+background-position: 0% 50%;
+}
+}
+
+.hero-gradient-text {
+background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399, #38bdf8);
+background-size: 250% 250%;
+-webkit-background-clip: text;
+background-clip: text;
+color: transparent;
+animation: gradientShift 4s ease infinite;
+}
+
+.author-gradient-text {
+background: linear-gradient(90deg, #7dd3fc, #c4b5fd, #fde68a, #7dd3fc);
+background-size: 250% 250%;
+-webkit-background-clip: text;
+background-clip: text;
+color: transparent;
+animation: gradientShift 5s ease infinite;
+}
+
+/* Custom Range Slider Styling */
+input[type=range] {
+-webkit-appearance: none;
+background: transparent;
+}
+
+input[type=range]::-webkit-slider-thumb {
+-webkit-appearance: none;
+height: 18px;
+width: 18px;
+border-radius: 50%;
+background: #38bdf8;
+cursor: pointer;
+margin-top: -7px;
+box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+input[type=range]::-webkit-slider-thumb:hover {
+transform: scale(1.15);
+background: #7dd3fc;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+width: 100%;
+height: 4px;
+cursor: pointer;
+background: #334155;
+border-radius: 999px;
+}
+
+input[type=range]:focus {
+outline: none;
+}
+
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
 width: 6px;
 height: 6px;
 }
-​::-webkit-scrollbar-track {
+
+::-webkit-scrollbar-track {
 background: #0f172a;
 }
-​::-webkit-scrollbar-thumb {
+
+::-webkit-scrollbar-thumb {
 background: #334155;
 border-radius: 3px;
 }
-​::-webkit-scrollbar-thumb:hover {
+
+::-webkit-scrollbar-thumb:hover {
 background: #475569;
 }
-​/* Prevent mobile scroll while dragging object on canvas */
-::-canvas {
+
+/* Prevent mobile scroll while dragging object on canvas */
+canvas {
 touch-action: none;
 }
