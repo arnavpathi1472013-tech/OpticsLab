@@ -6,10 +6,10 @@
 
   <p>
 
-    <strong>Explore the physics of light in real time.</strong><br/>
+  <strong>Explore the physics of light in real time.</strong><br/>
 
-    A clean, interactive geometric optics simulator for spherical mirrors, plane mirrors, and thin lenses built with HTML5 Canvas and vanilla JavaScript.
-
+  A clean, interactive geometric optics simulator for spherical mirrors, plane mirrors, and thin lenses built with HTML5 Canvas and vanilla JavaScript.
+  
   </p>
 
 
@@ -18,15 +18,15 @@
 
   <p>
 
-    <img src="https://img.shields.io/badge/SCIENCE-38bdf8?style=for-the-badge&logo=atom&logoColor=white" alt="Science" />
+   <img src="https://img.shields.io/badge/SCIENCE-38bdf8?style=for-the-badge&logo=atom&logoColor=white" alt="Science" />
 
-    <img src="https://img.shields.io/badge/PHYSICS-34d399?style=for-the-badge" alt="Physics" />
+   <img src="https://img.shields.io/badge/PHYSICS-34d399?style=for-the-badge" alt="Physics" />
 
-    <img src="https://img.shields.io/badge/OPTICS-818cf8?style=for-the-badge" alt="Optics" />
+   <img src="https://img.shields.io/badge/OPTICS-818cf8?style=for-the-badge" alt="Optics" />
 
-    <img src="https://img.shields.io/badge/PRACTICAL-fb7185?style=for-the-badge" alt="Practical" />
+  <img src="https://img.shields.io/badge/PRACTICAL-fb7185?style=for-the-badge" alt="Practical" />
 
-    <img src="https://img.shields.io/badge/SIMULATOR-a78bfa?style=for-the-badge" alt="Simulator" />
+  <img src="https://img.shields.io/badge/SIMULATOR-a78bfa?style=for-the-badge" alt="Simulator" />
 
   </p>
 
@@ -36,13 +36,13 @@
 
   <p>
 
-    <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
+   <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
 
-    <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
+  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
 
-    <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
 
-    <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+   <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
 
   </p>
 
