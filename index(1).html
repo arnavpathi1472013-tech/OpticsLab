@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="OpticalLab – Ray Diagram Simulator">
+  <meta property="og:description" content="Explore mirrors, lenses and ray diagrams through an interactive physics simulator.">
+  <meta property="og:image" content="https://arnavpathi1472013-tech.github.io/OpticalLab/logo.png">
+  <meta property="og:url" content="https://arnavpathi1472013-tech.github.io/OpticalLab/">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>OpticalLab — Ray Diagram Simulator</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <script>
+    (function () {
+      var target = window.matchMedia('(max-width: 767px)').matches ? './mobile.html' : './desktop.html';
+      window.location.replace(target);
+    })();
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url=./desktop.html"></noscript>
+</head>
+<body style="margin:0;background:#090d16;color:#e2e8f0;font-family:Arial,sans-serif;padding:24px">
+  Opening OpticalLab… <a href="./desktop.html" style="color:#38bdf8">Open desktop version</a>
+</body>
+</html>
