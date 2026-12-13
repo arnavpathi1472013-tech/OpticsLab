@@ -1,13 +1,16 @@
 
-const CACHE_NAME = 'opticallab-v1';
+const CACHE_NAME = 'opticallab-v2';
 
 const APP_FILES = [
   './',
   './index.html',
+  './desktop.html',
+  './mobile.html',
   './styles.css',
   './optics.js',
   './renderer.js',
   './main.js',
+  './pwa.js',
   './logo.png',
   './icon-192.png',
   './icon-512.png',
@@ -66,7 +69,9 @@ self.addEventListener('fetch', event => {
 
         return new Response('Offline resource unavailable.', {
           status: 503,
-          headers: { 'Content-Type': 'text/plain' }
+          headers: {
+            'Content-Type': 'text/plain'
+          }
         });
       });
     })
