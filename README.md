@@ -1,7 +1,7 @@
 # OpticsLab
 
 <div align="center">
-<img src="logo.png" alt="OpticalLab Logo" width="220" />
+<img src="logo.png" alt="OpticalLab Logo" width="440" />
 <h1>OpticalLab — Ray Diagram Simulator</h1>
 <p>An interactive geometric optics simulator for spherical mirrors, plane mirrors, and thin lenses.</p>
 </div>
