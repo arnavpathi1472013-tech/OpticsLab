@@ -18,20 +18,42 @@ const presetsGrid = document.getElementById('presetsGrid');
 const presetSectionTitle = document.getElementById('presetSectionTitle');
 const activeCaseBadge = document.getElementById('activeCaseBadge');
 
-// Welcome Modal Controls
+// Welcome Modal Controls (safe against missing elements or stuck transitions)
 const welcomeModal = document.getElementById('welcomeModal');
+let welcomeHideTimer = null;
+
 function closeWelcomeModal() {
+    if (!welcomeModal) return;
     welcomeModal.classList.add('opacity-0', 'pointer-events-none');
-    setTimeout(() => welcomeModal.classList.add('hidden'), 250);
-}
-function openWelcomeModal() {
-    welcomeModal.classList.remove('hidden');
-    requestAnimationFrame(() => welcomeModal.classList.remove('opacity-0', 'pointer-events-none'));
+    clearTimeout(welcomeHideTimer);
+    welcomeHideTimer = setTimeout(() => {
+        welcomeModal.classList.add('hidden');
+    }, 260);
 }
 
-document.getElementById('launchSimBtn').addEventListener('click', closeWelcomeModal);
-document.getElementById('closeWelcomeBtn').addEventListener('click', closeWelcomeModal);
-document.getElementById('openAboutBtn').addEventListener('click', openWelcomeModal);
+function openWelcomeModal() {
+    if (!welcomeModal) return;
+    clearTimeout(welcomeHideTimer);
+    welcomeModal.classList.remove('hidden');
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            welcomeModal.classList.remove('opacity-0', 'pointer-events-none');
+        });
+    });
+}
+
+document.getElementById('launchSimBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeWelcomeModal();
+});
+document.getElementById('closeWelcomeBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeWelcomeModal();
+});
+document.getElementById('openAboutBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openWelcomeModal();
+});
 
 function resizeCanvas() {
     const rect = container.getBoundingClientRect();
