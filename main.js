@@ -1,3 +1,4 @@
+
 /**
  * main.js
  * Manages welcome modal, DOM sliders, presets, mouse/touch dragging on canvas, and initialization.
@@ -18,38 +19,50 @@ const presetsGrid = document.getElementById('presetsGrid');
 const presetSectionTitle = document.getElementById('presetSectionTitle');
 const activeCaseBadge = document.getElementById('activeCaseBadge');
 
-// Welcome Modal Controls (safe against missing elements or stuck transitions)
+// Welcome Modal Controls
 const welcomeModal = document.getElementById('welcomeModal');
 let welcomeHideTimer = null;
 
 function closeWelcomeModal() {
     if (!welcomeModal) return;
-    welcomeModal.classList.add('opacity-0', 'pointer-events-none');
+
     clearTimeout(welcomeHideTimer);
+
+    welcomeModal.style.opacity = '0';
+    welcomeModal.style.pointerEvents = 'none';
+
     welcomeHideTimer = setTimeout(() => {
-        welcomeModal.classList.add('hidden');
-    }, 260);
+        welcomeModal.style.display = 'none';
+    }, 300);
 }
 
 function openWelcomeModal() {
     if (!welcomeModal) return;
+
     clearTimeout(welcomeHideTimer);
-    welcomeModal.classList.remove('hidden');
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            welcomeModal.classList.remove('opacity-0', 'pointer-events-none');
-        });
-    });
+
+    welcomeModal.style.display = 'flex';
+    welcomeModal.style.pointerEvents = 'auto';
+    welcomeModal.style.opacity = '1';
+}
+
+if (welcomeModal) {
+    welcomeModal.style.display = 'flex';
+    welcomeModal.style.opacity = '1';
+    welcomeModal.style.pointerEvents = 'auto';
+    welcomeModal.style.transition = 'opacity 300ms ease';
 }
 
 document.getElementById('launchSimBtn')?.addEventListener('click', (e) => {
     e.preventDefault();
     closeWelcomeModal();
 });
+
 document.getElementById('closeWelcomeBtn')?.addEventListener('click', (e) => {
     e.preventDefault();
     closeWelcomeModal();
 });
+
 document.getElementById('openAboutBtn')?.addEventListener('click', (e) => {
     e.preventDefault();
     openWelcomeModal();
@@ -71,30 +84,40 @@ function resizeCanvas() {
         state.pixelsPerCm = Math.min(9.5, Math.max(3.5, width / 88));
         document.getElementById('zoomLabel').textContent = Math.round((state.pixelsPerCm / 9.5) * 100) + '%';
     }
+
     render();
 }
 
 window.addEventListener('resize', resizeCanvas);
+
 if (window.ResizeObserver) {
     new ResizeObserver(() => resizeCanvas()).observe(container);
 }
 
 function renderPresets() {
     const list = PRESETS[state.type];
-    presetSectionTitle.textContent = (state.type === 'concave-mirror' || state.type === 'convex-lens')
-        ? '6 Standard Object Positions'
-        : '6 Preset Object Positions';
+
+    presetSectionTitle.textContent =
+        (state.type === 'concave-mirror' || state.type === 'convex-lens')
+            ? '6 Standard Object Positions'
+            : '6 Preset Object Positions';
 
     presetsGrid.innerHTML = '';
+
     list.forEach(preset => {
         const btn = document.createElement('button');
+
         btn.className = 'preset-btn text-left p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/50 transition-all group';
+
         btn.dataset.presetId = preset.id;
+
         btn.innerHTML = `
             <div class="text-xs font-medium text-slate-200 group-hover:text-sky-300 truncate">${preset.label}</div>
             <div class="text-[10px] font-mono text-slate-500">${preset.desc}</div>
         `;
+
         btn.addEventListener('click', () => applyPreset(preset));
+
         presetsGrid.appendChild(btn);
     });
 }
@@ -114,6 +137,7 @@ function applyPreset(preset) {
         state.uMag = targetU;
         objDistSlider.value = targetU;
     }
+
     updateUI();
     render();
 }
@@ -121,13 +145,16 @@ function applyPreset(preset) {
 function getShortLocationBadge() {
     const u = state.uMag;
     const f = state.fMag;
+
     if (state.isInfinity) {
         if (state.type === 'plane-mirror') return 'At Infinity (∞)';
         if (state.type === 'convex-lens') return 'At Focus (F₂)';
         if (state.type === 'concave-lens') return 'At Focus (F₁)';
         return 'At Principal Focus (F)';
     }
+
     if (state.type === 'plane-mirror') return `${u.toFixed(1)} cm Behind Mirror`;
+
     if (state.type === 'concave-mirror') {
         if (Math.abs(u - f) < 0.05) return 'At Infinity (∞)';
         if (Math.abs(u - 2 * f) < 0.4) return 'At Center of Curvature (C)';
@@ -135,6 +162,7 @@ function getShortLocationBadge() {
         if (u > f && u < 2 * f) return 'Beyond C';
         return 'Behind the Mirror';
     }
+
     if (state.type === 'convex-lens') {
         if (Math.abs(u - f) < 0.05) return 'At Infinity (∞)';
         if (Math.abs(u - 2 * f) < 0.4) return 'At 2F₂ (Opposite Side)';
@@ -142,8 +170,10 @@ function getShortLocationBadge() {
         if (u > f && u < 2 * f) return 'Beyond 2F₂';
         return 'Same Side as Object';
     }
+
     if (state.type === 'convex-mirror') return 'Between P & F (Behind)';
     if (state.type === 'concave-lens') return 'Between O & F₁ (Same Side)';
+
     return '';
 }
 
@@ -160,7 +190,8 @@ function updateUI() {
         document.getElementById('formulaTag').textContent = 'v = -u | m = +1';
     } else {
         focalLengthControl.classList.remove('opacity-40', 'pointer-events-none');
-        document.getElementById('formulaTag').textContent = optics.isMirror ? '1/f = 1/v + 1/u' : '1/f = 1/v - 1/u';
+        document.getElementById('formulaTag').textContent =
+            optics.isMirror ? '1/f = 1/v + 1/u' : '1/f = 1/v - 1/u';
     }
 
     document.getElementById('statU').textContent = state.isInfinity ? '-∞' : `${optics.u.toFixed(1)} cm`;
@@ -181,11 +212,16 @@ function updateUI() {
 
         natureEl.textContent = optics.isReal ? 'Real & Inverted' : 'Virtual & Erect';
         natureEl.className = `text-xs sm:text-sm font-bold ${optics.isReal ? 'text-emerald-400' : 'text-rose-400'}`;
+
         sizeEl.textContent = 'Highly Diminished (Point)';
         sizeEl.className = 'text-xs sm:text-sm font-bold text-amber-400';
 
-        const focusLabel = optics.isMirror ? 'Principal Focus (F)' : (state.type === 'convex-lens' ? 'Focus (F₂)' : 'Focus (F₁)');
+        const focusLabel = optics.isMirror
+            ? 'Principal Focus (F)'
+            : (state.type === 'convex-lens' ? 'Focus (F₂)' : 'Focus (F₁)');
+
         descEl.textContent = `Parallel rays from infinity converge/appear to diverge at ${focusLabel}.`;
+
     } else if (optics.isAtInfinity) {
         document.getElementById('statV').textContent = '±∞ (Infinity)';
         document.getElementById('statHi').textContent = '∞';
@@ -193,13 +229,17 @@ function updateUI() {
 
         natureEl.textContent = 'Real & Inverted (at ∞)';
         natureEl.className = 'text-xs sm:text-sm font-bold text-emerald-400';
+
         sizeEl.textContent = 'Infinitely Magnified';
         sizeEl.className = 'text-xs sm:text-sm font-bold text-purple-400';
+
         descEl.textContent = 'Reflected/refracted rays emerge completely parallel and meet at infinity.';
+
     } else {
         const vSign = optics.v > 0 ? '+' : '';
         const mSign = optics.m > 0 ? '+' : '';
         const hiSign = optics.hi > 0 ? '+' : '';
+
         document.getElementById('statV').textContent = `${vSign}${optics.v.toFixed(1)} cm`;
         document.getElementById('statHi').textContent = `${hiSign}${optics.hi.toFixed(1)} cm`;
         document.getElementById('statM').textContent = `${mSign}${optics.m.toFixed(2)}×`;
@@ -208,7 +248,10 @@ function updateUI() {
         natureEl.className = `text-xs sm:text-sm font-bold ${optics.isReal ? 'text-emerald-400' : 'text-rose-400'}`;
 
         const absM = Math.abs(optics.m);
-        const sizeLabel = Math.abs(absM - 1) < 0.03 ? 'Same Size' : (absM < 1 ? 'Diminished' : 'Magnified');
+        const sizeLabel = Math.abs(absM - 1) < 0.03
+            ? 'Same Size'
+            : (absM < 1 ? 'Diminished' : 'Magnified');
+
         sizeEl.textContent = `${sizeLabel} (${absM.toFixed(2)}×)`;
         sizeEl.className = 'text-xs sm:text-sm font-bold text-sky-400';
 
@@ -223,48 +266,78 @@ function highlightMatchingPreset() {
     let matched = null;
 
     for (const p of list) {
-        if (p.uFactor === 'infinity' && state.isInfinity) { matched = p; break; }
-        if (!state.isInfinity && p.fixedU !== undefined && Math.abs(state.uMag - p.fixedU) < 0.4) { matched = p; break; }
+        if (p.uFactor === 'infinity' && state.isInfinity) {
+            matched = p;
+            break;
+        }
+
+        if (!state.isInfinity && p.fixedU !== undefined && Math.abs(state.uMag - p.fixedU) < 0.4) {
+            matched = p;
+            break;
+        }
+
         if (!state.isInfinity && typeof p.uFactor === 'number') {
             const targetU = Math.min(90, Math.max(2, p.uFactor * state.fMag));
-            if (Math.abs(state.uMag - targetU) < 0.4) { matched = p; break; }
+
+            if (Math.abs(state.uMag - targetU) < 0.4) {
+                matched = p;
+                break;
+            }
         }
     }
 
     document.querySelectorAll('.preset-btn').forEach(btn => {
         const isMatch = matched && btn.dataset.presetId === matched.id;
+
         btn.classList.toggle('border-sky-400', isMatch);
         btn.classList.toggle('bg-sky-500/15', isMatch);
         btn.classList.toggle('border-slate-800', !isMatch);
         btn.classList.toggle('bg-slate-900', !isMatch);
     });
 
-    activeCaseBadge.textContent = matched ? matched.label.replace(/^\d+\.\s*/, '') : 'Custom Position';
+    activeCaseBadge.textContent = matched
+        ? matched.label.replace(/^\d+\.\s*/, '')
+        : 'Custom Position';
 }
 
 // Mouse & Touch Canvas Dragging
+
 function getCanvasCoords(e) {
     const rect = canvas.getBoundingClientRect();
+
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: clientX - rect.left, y: clientY - rect.top, width: rect.width, height: rect.height };
+
+    return {
+        x: clientX - rect.left,
+        y: clientY - rect.top,
+        width: rect.width,
+        height: rect.height
+    };
 }
 
 function handlePointerDown(e) {
     const pos = getCanvasCoords(e);
+
     const originX = state.type.includes('mirror') ? pos.width * 0.62 : pos.width * 0.5;
     const originY = pos.height * 0.52;
     const scale = state.pixelsPerCm;
 
     const objX = originX - state.uMag * scale;
     const objTipY = originY - state.objHeight * scale;
+
     const distToTip = Math.hypot(pos.x - objX, pos.y - objTipY);
-    const nearShaft = Math.abs(pos.x - objX) < 22 && pos.y >= Math.min(originY, objTipY) - 10 && pos.y <= Math.max(originY, objTipY) + 10;
+
+    const nearShaft =
+        Math.abs(pos.x - objX) < 22 &&
+        pos.y >= Math.min(originY, objTipY) - 10 &&
+        pos.y <= Math.max(originY, objTipY) + 10;
 
     if (distToTip < 22) {
         state.isDraggingObj = true;
         state.dragMode = 'resize';
         state.isInfinity = false;
+
     } else if (nearShaft || Math.abs(pos.x - objX) < 18) {
         state.isDraggingObj = true;
         state.dragMode = 'move';
@@ -274,6 +347,7 @@ function handlePointerDown(e) {
 
 function handlePointerMove(e) {
     const pos = getCanvasCoords(e);
+
     const originX = state.type.includes('mirror') ? pos.width * 0.62 : pos.width * 0.5;
     const originY = pos.height * 0.52;
     const scale = state.pixelsPerCm;
@@ -281,20 +355,30 @@ function handlePointerMove(e) {
     if (!state.isDraggingObj) {
         const objX = originX - state.uMag * scale;
         const objTipY = originY - state.objHeight * scale;
+
         const distToTip = Math.hypot(pos.x - objX, pos.y - objTipY);
-        const nearShaft = Math.abs(pos.x - objX) < 18 && pos.y >= Math.min(originY, objTipY) - 10 && pos.y <= Math.max(originY, objTipY) + 10;
-        container.style.cursor = distToTip < 20 ? 'ns-resize' : (nearShaft ? 'ew-resize' : 'crosshair');
+
+        const nearShaft =
+            Math.abs(pos.x - objX) < 18 &&
+            pos.y >= Math.min(originY, objTipY) - 10 &&
+            pos.y <= Math.max(originY, objTipY) + 10;
+
+        container.style.cursor =
+            distToTip < 20 ? 'ns-resize' : (nearShaft ? 'ew-resize' : 'crosshair');
+
         return;
     }
 
     if (e.cancelable) e.preventDefault();
 
     const newUMag = (originX - pos.x) / scale;
+
     state.uMag = Math.round(Math.min(90, Math.max(2, newUMag)) * 2) / 2;
     objDistSlider.value = state.uMag;
 
     if (state.dragMode === 'resize') {
         const newH = (originY - pos.y) / scale;
+
         state.objHeight = Math.round(Math.min(14, Math.max(1.5, newH)) * 2) / 2;
         objHeightSlider.value = state.objHeight;
     }
@@ -305,55 +389,99 @@ function handlePointerMove(e) {
 
 canvas.addEventListener('mousedown', handlePointerDown);
 window.addEventListener('mousemove', handlePointerMove);
-window.addEventListener('mouseup', () => { state.isDraggingObj = false; state.dragMode = null; });
+
+window.addEventListener('mouseup', () => {
+    state.isDraggingObj = false;
+    state.dragMode = null;
+});
 
 canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
 window.addEventListener('touchmove', handlePointerMove, { passive: false });
-window.addEventListener('touchend', () => { state.isDraggingObj = false; state.dragMode = null; });
+
+window.addEventListener('touchend', () => {
+    state.isDraggingObj = false;
+    state.dragMode = null;
+});
 
 // UI Listeners
+
 document.querySelectorAll('.element-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('.element-btn').forEach(b => {
             b.classList.remove('active', 'bg-sky-500', 'text-slate-950', 'shadow-sm');
             b.classList.add('text-slate-400');
         });
+
         btn.classList.add('active', 'bg-sky-500', 'text-slate-950', 'shadow-sm');
         btn.classList.remove('text-slate-400');
 
         state.type = btn.dataset.type;
         state.isInfinity = false;
+
         renderPresets();
         updateUI();
         render();
     });
 });
 
-objDistSlider.addEventListener('input', (e) => { state.isInfinity = false; state.uMag = parseFloat(e.target.value); updateUI(); render(); });
-focalSlider.addEventListener('input', (e) => { state.fMag = parseFloat(e.target.value); updateUI(); render(); });
-objHeightSlider.addEventListener('input', (e) => { state.objHeight = parseFloat(e.target.value); updateUI(); render(); });
-apertureSlider.addEventListener('input', (e) => { state.aperture = parseFloat(e.target.value); updateUI(); render(); });
+objDistSlider.addEventListener('input', (e) => {
+    state.isInfinity = false;
+    state.uMag = parseFloat(e.target.value);
+    updateUI();
+    render();
+});
+
+focalSlider.addEventListener('input', (e) => {
+    state.fMag = parseFloat(e.target.value);
+    updateUI();
+    render();
+});
+
+objHeightSlider.addEventListener('input', (e) => {
+    state.objHeight = parseFloat(e.target.value);
+    updateUI();
+    render();
+});
+
+apertureSlider.addEventListener('input', (e) => {
+    state.aperture = parseFloat(e.target.value);
+    updateUI();
+    render();
+});
 
 document.getElementById('toggleGridBtn').addEventListener('click', (e) => {
     state.showGrid = !state.showGrid;
+
     e.currentTarget.classList.toggle('text-sky-400', state.showGrid);
     e.currentTarget.classList.toggle('text-slate-400', !state.showGrid);
+
     render();
 });
 
 document.getElementById('toggleRaysBtn').addEventListener('click', (e) => {
     state.showThirdRay = !state.showThirdRay;
+
     e.currentTarget.classList.toggle('border-amber-500/50', state.showThirdRay);
     e.currentTarget.classList.toggle('opacity-60', !state.showThirdRay);
+
     render();
 });
 
 document.getElementById('resetBtn').addEventListener('click', () => {
-    Object.assign(state, { uMag: 30, fMag: 15, objHeight: 6, aperture: 24, isInfinity: false, userZoomed: false });
+    Object.assign(state, {
+        uMag: 30,
+        fMag: 15,
+        objHeight: 6,
+        aperture: 24,
+        isInfinity: false,
+        userZoomed: false
+    });
+
     objDistSlider.value = 30;
     focalSlider.value = 15;
     objHeightSlider.value = 6;
     apertureSlider.value = 24;
+
     updateUI();
     resizeCanvas();
 });
@@ -361,19 +489,27 @@ document.getElementById('resetBtn').addEventListener('click', () => {
 document.getElementById('zoomInBtn').addEventListener('click', () => {
     state.userZoomed = true;
     state.pixelsPerCm = Math.min(20, state.pixelsPerCm + 1.2);
-    document.getElementById('zoomLabel').textContent = Math.round((state.pixelsPerCm / 9.5) * 100) + '%';
+
+    document.getElementById('zoomLabel').textContent =
+        Math.round((state.pixelsPerCm / 9.5) * 100) + '%';
+
     render();
 });
 
 document.getElementById('zoomOutBtn').addEventListener('click', () => {
     state.userZoomed = true;
     state.pixelsPerCm = Math.max(2.5, state.pixelsPerCm - 1.2);
-    document.getElementById('zoomLabel').textContent = Math.round((state.pixelsPerCm / 9.5) * 100) + '%';
+
+    document.getElementById('zoomLabel').textContent =
+        Math.round((state.pixelsPerCm / 9.5) * 100) + '%';
+
     render();
 });
 
 // Initialize App
+
 renderPresets();
 updateUI();
 resizeCanvas();
+
 window.addEventListener('load', resizeCanvas);
