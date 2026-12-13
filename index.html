@@ -14,8 +14,8 @@
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Inter, JetBrains Mono & Space Grotesk -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script>
@@ -25,6 +25,7 @@
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
+                        display: ['Space Grotesk', 'sans-serif'],
                     },
                     colors: {
                         slate: {
@@ -42,12 +43,58 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500/30">
 
+    <!-- Welcome Launch Popup Modal -->
+    <div id="welcomeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md transition-opacity duration-300">
+        <div class="relative w-full max-w-md bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl text-center overflow-hidden">
+            <!-- Subtle Background Glow -->
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Close Button -->
+            <button id="closeWelcomeBtn" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors" title="Close">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+
+            <!-- Project Logo -->
+            <div class="relative mx-auto w-24 h-24 sm:w-28 sm:h-28 mb-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 p-2 shadow-lg flex items-center justify-center">
+                <img src="logo.png" alt="OpticalLab Logo" class="w-full h-full object-contain rounded-xl">
+            </div>
+
+            <!-- Animated Gradient Hero Title -->
+            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight hero-gradient-text mb-1.5">
+                OpticalLab
+            </h2>
+
+            <!-- Styled Author Credit -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/25 mb-4">
+                <i class="ph-fill ph-sparkle text-sky-400 text-xs"></i>
+                <span class="font-display text-xs sm:text-sm font-semibold tracking-wide author-gradient-text">
+                    Made by Arnav Pathi
+                </span>
+            </div>
+
+            <!-- Project Description -->
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+                An interactive geometric optics simulator designed to visualize real-time ray diagrams for <span class="text-sky-300 font-medium">Concave, Convex & Plane Mirrors</span> as well as <span class="text-amber-300 font-medium">Convex & Concave Lenses</span> using the New Cartesian Sign Convention.
+            </p>
+
+            <!-- Launch Button -->
+            <button id="launchSimBtn" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-slate-950 font-bold text-sm tracking-wide shadow-lg shadow-sky-500/25 transition-all transform hover:scale-[1.02] active:scale-[0.99] flex items-center justify-center gap-2">
+                <span>Launch Simulator</span>
+                <i class="ph-bold ph-arrow-right text-base"></i>
+            </button>
+        </div>
+    </div>
+
     <!-- Header -->
     <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
         <div class="flex items-center gap-3">
             <div>
-                <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-tight">OpticalLab <span class="text-sky-400 font-normal">Ray Simulator</span></h1>
-                <p class="text-[11px] text-slate-400 hidden sm:block">Interactive Geometric Optics: Mirrors & Lenses</p>
+                <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-tight">
+                    OpticalLab <span class="text-sky-400 font-normal">Ray Simulator</span>
+                </h1>
+                <p class="text-[11px] text-slate-400 font-medium">
+                    Made by <span class="text-sky-300 font-semibold">Arnav Pathi</span>
+                </p>
             </div>
         </div>
 
@@ -73,6 +120,9 @@
 
         <!-- Quick Display Toggles -->
         <div class="flex items-center gap-2">
+            <button id="openAboutBtn" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-sky-400 border border-slate-700/80 transition-colors" title="About OpticalLab">
+                <i class="ph ph-info text-lg"></i>
+            </button>
             <button id="toggleGridBtn" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-sky-400 border border-slate-700/80 transition-colors" title="Toggle Grid & Rulers">
                 <i class="ph ph-grid-four text-lg"></i>
             </button>
@@ -124,7 +174,7 @@
         </div>
 
         <!-- Right / Bottom: Controls & Real-time Analytics Panel -->
-        <aside class="w-full lg:w-[400px] xl:w-[430px] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col overflow-y-auto max-h-[55vh] lg:max-h-[calc(100vh-61px)]">
+        <aside class="w-full lg:w-[400px] xl:w-[430px] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col overflow-y-auto max-h-[55vh] lg:max-h-[calc(100vh-93px)]">
             
             <div class="p-4 space-y-5">
 
@@ -142,6 +192,21 @@
                     <div id="presetsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
                         <!-- Dynamically populated preset buttons -->
                     </div>
+                </section>
+
+                <!-- Dedicated Section: Where Image Is Formed -->
+                <section class="bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-slate-950 border border-sky-500/30 rounded-xl p-3.5 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                            <i class="ph-bold ph-map-pin text-sky-400"></i> Where Image Is Formed
+                        </h2>
+                        <span id="imageLocationBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-200 border border-sky-400/30">
+                            At Center of Curvature (C)
+                        </span>
+                    </div>
+                    <p id="imageLocationDesc" class="text-xs text-slate-200 leading-relaxed">
+                        Image is formed right at the Center of Curvature (C), inverted and equal in size.
+                    </p>
                 </section>
 
                 <!-- Sliders Control Section -->
@@ -249,19 +314,21 @@
                             <span id="statM" class="text-purple-300 font-semibold">-1.00×</span>
                         </div>
                     </div>
-
-                    <!-- Image Position Description -->
-                    <div class="mt-2.5 bg-slate-900/80 border border-slate-800/80 rounded-lg px-3 py-2 flex items-start gap-2">
-                        <i class="ph-fill ph-info text-sky-400 text-sm mt-0.5 shrink-0"></i>
-                        <p id="imageLocationDesc" class="text-xs text-slate-300 leading-relaxed">
-                            Image is formed at the Center of Curvature (C) on the same side as the object.
-                        </p>
-                    </div>
                 </section>
 
             </div>
         </aside>
     </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900/95 border-t border-slate-800 px-4 py-2 text-center sm:flex sm:items-center sm:justify-between text-[11px] text-slate-400 z-20">
+        <div>
+            <span class="font-semibold text-slate-200">OpticalLab</span> — Interactive Ray Diagram Simulator
+        </div>
+        <div class="mt-0.5 sm:mt-0">
+            Designed & Developed by <span class="font-semibold text-sky-400">Arnav Pathi</span>
+        </div>
+    </footer>
 
     <!-- Modular Simulation Scripts -->
     <script src="optics.js"></script>
