@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <script>
+      (function () {
+        var mobileQuery = window.matchMedia('(max-width: 767px)');
+        function keepLayoutInSync() {
+          var isMobilePage = window.location.pathname.endsWith('/mobile.html');
+          if (mobileQuery.matches && !isMobilePage) window.location.replace('./mobile.html');
+          if (!mobileQuery.matches && isMobilePage) window.location.replace('./desktop.html');
+        }
+        keepLayoutInSync();
+        if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', keepLayoutInSync);
+        else if (mobileQuery.addListener) mobileQuery.addListener(keepLayoutInSync);
+      })();
+    </script>
+  <title>OpticalLab — Mobile Ray Simulator</title>
+  <meta name="description" content="Explore mirrors, lenses and ray diagrams with OpticalLab.">
+  <meta name="theme-color" content="#090d16">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="OpticalLab">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="OpticalLab – Ray Diagram Simulator">
+  <meta property="og:description" content="Explore mirrors, lenses and ray diagrams through an interactive physics simulator.">
+  <meta property="og:image" content="https://arnavpathi1472013-tech.github.io/OpticalLab/logo.png">
+  <meta property="og:url" content="https://arnavpathi1472013-tech.github.io/OpticalLab/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif'],mono:['JetBrains Mono','monospace'],display:['Space Grotesk','sans-serif']},colors:{slate:{850:'#151e2e',900:'#0f172a',950:'#090d16'}}}}};
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    * { box-sizing:border-box; }
+    html { background:#090d16; scroll-behavior:smooth; }
+    body { margin:0; min-height:100vh; overflow-x:hidden; padding-bottom:env(safe-area-inset-bottom); }
+    button,input { -webkit-tap-highlight-color:transparent; }
+    .mobile-topbar { position:sticky; top:0; z-index:30; background:rgba(15,23,42,.96); border-bottom:1px solid #1e293b; padding:10px 12px; }
+    .mobile-tool-btn { width:40px; height:40px; display:grid; place-items:center; border:1px solid #334155; border-radius:12px; background:#1e293b; color:#cbd5e1; flex:none; }
+    #elementSelector { display:flex; gap:6px; overflow-x:auto; max-width:100%; scrollbar-width:none; padding:8px 10px; background:#090d16; border-bottom:1px solid #1e293b; }
+    #elementSelector::-webkit-scrollbar { display:none; }
+    .element-btn { flex:none; padding:9px 12px; border-radius:10px; white-space:nowrap; font-size:12px; font-weight:600; color:#94a3b8; background:#111827; border:1px solid #263449; }
+    .element-btn.active { color:#020617; background:#38bdf8; border-color:#38bdf8; }
+    .mobile-main { display:flex; flex-direction:column; gap:12px; padding:12px; max-width:760px; margin:0 auto; width:100%; }
+    .diagram-card { position:relative; height: min(52vh, 410px); min-height:300px; overflow:hidden; border:1px solid #263449; border-radius:16px; background:#090d16; }
+    #canvasContainer { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; }
+    #opticsCanvas { display:block; }
+    .diagram-legend { position:absolute; z-index:5; top:9px; left:9px; right:9px; display:flex; flex-wrap:wrap; gap:6px; pointer-events:none; }
+    .legend-chip { padding:5px 7px; border-radius:7px; background:rgba(15,23,42,.88); border:1px solid rgba(51,65,85,.8); color:#cbd5e1; font-size:9px; line-height:1.2; }
+    .zoom-tools { position:absolute; z-index:6; bottom:9px; right:9px; display:flex; align-items:center; gap:3px; padding:4px; border-radius:10px; border:1px solid #334155; background:rgba(15,23,42,.94); }
+    .zoom-tools button { width:34px; height:34px; display:grid; place-items:center; border-radius:7px; color:#e2e8f0; }
+    .mobile-card { background:#0f172a; border:1px solid #263449; border-radius:15px; padding:13px; }
+    .section-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:11px; color:#cbd5e1; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+    #presetsGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+    .preset-btn { min-width:0; padding:10px; border-radius:10px; border:1px solid #263449; background:#090d16; }
+    .preset-btn div:first-child { color:#e2e8f0; font-size:11px; font-weight:600; }
+    .preset-btn div:last-child { color:#64748b; font:10px 'JetBrains Mono',monospace; margin-top:3px; }
+    .parameter { margin-top:14px; }
+    .parameter:first-of-type { margin-top:0; }
+    .parameter-line { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:7px; font-size:12px; color:#cbd5e1; }
+    .parameter-value { color:#fff; background:#1e293b; border-radius:7px; padding:4px 7px; font:11px 'JetBrains Mono',monospace; white-space:nowrap; }
+    input[type=range] { width:100%; min-height:26px; accent-color:#38bdf8; }
+    .range-ends { display:flex; justify-content:space-between; color:#64748b; font:9px 'JetBrains Mono',monospace; }
+    .image-location { background:linear-gradient(110deg,rgba(14,165,233,.13),rgba(99,102,241,.10),#0f172a); border-color:rgba(56,189,248,.35); }
+    #imageLocationBadge { display:inline-block; max-width:58%; text-align:right; font:10px 'JetBrains Mono',monospace; color:#bae6fd; background:rgba(14,165,233,.14); border:1px solid rgba(56,189,248,.3); border-radius:7px; padding:5px 7px; }
+    #imageLocationDesc { color:#e2e8f0; font-size:12px; line-height:1.55; }
+    .property-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+    .property-box { min-width:0; padding:10px; background:#090d16; border:1px solid #263449; border-radius:10px; }
+    .property-label { color:#64748b; font-size:9px; text-transform:uppercase; letter-spacing:.07em; margin-bottom:5px; }
+    #natureVal,#relativeSizeVal { font-size:12px; font-weight:800; line-height:1.35; }
+    .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; border:1px solid #263449; border-radius:10px; background:#090d16; }
+    .metric { display:flex; justify-content:space-between; align-items:center; gap:5px; padding-bottom:5px; border-bottom:1px solid rgba(51,65,85,.6); font:10px 'JetBrains Mono',monospace; }
+    .metric:nth-last-child(-n+2) { border-bottom:0; padding-bottom:0; }
+    .metric span:first-child { color:#94a3b8; }
+    .metric span:last-child { color:#e2e8f0; text-align:right; }
+    .mobile-footer { padding:14px 12px calc(14px + env(safe-area-inset-bottom)); text-align:center; border-top:1px solid #1e293b; color:#64748b; font-size:10px; }
+    @media (min-width:700px) { .mobile-main { padding:18px; } #presetsGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } .diagram-card { height:430px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; scroll-behavior:auto!important; } }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+  <div id="welcomeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md transition-opacity duration-300">
+    <div class="relative w-full max-w-sm bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-6 shadow-2xl text-center overflow-hidden">
+      <button id="closeWelcomeBtn" class="absolute top-3 right-3 p-2 rounded-lg text-slate-400" aria-label="Close"><i class="ph ph-x text-lg"></i></button>
+      <div class="mx-auto w-20 h-20 mb-4 rounded-2xl bg-slate-900 border border-slate-700 p-2"><img src="./logo.png" alt="OpticalLab logo" class="w-full h-full object-contain"></div>
+      <h1 class="font-display text-3xl font-bold hero-gradient-text">OpticalLab</h1>
+      <p class="text-xs text-sky-300 font-semibold mt-2 mb-3">Made by Arnav Pathi</p>
+      <p class="text-xs text-slate-300 leading-relaxed">Explore real-time ray diagrams for mirrors and lenses using the New Cartesian Sign Convention.</p>
+      <button id="launchSimBtn" class="w-full mt-5 px-5 py-3 rounded-xl bg-sky-500 text-slate-950 font-bold"><i class="ph-bold ph-play-circle mr-2"></i>Launch Simulation</button>
+      <button id="installWelcomeBtn" class="w-full mt-2 px-5 py-3 rounded-xl border border-sky-400/50 bg-sky-500/10 text-sky-300 font-bold"><i class="ph-bold ph-download-simple mr-2"></i>Install App</button>
+    </div>
+  </div>
+
+  <header class="mobile-topbar">
+    <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="font-display font-bold text-lg leading-tight">OpticalLab <span class="text-sky-400 font-medium text-sm">Mobile</span></div>
+        <div class="text-[10px] text-slate-400">Ray Diagram Simulator</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="installAppBtn" hidden class="mobile-tool-btn text-sky-300" title="Install"><i class="ph ph-download-simple text-lg"></i></button>
+        <button id="openAboutBtn" class="mobile-tool-btn" title="About"><i class="ph ph-info text-lg"></i></button>
+        <button id="toggleGridBtn" class="mobile-tool-btn text-sky-400" title="Toggle grid"><i class="ph ph-grid-four text-lg"></i></button>
+        <button id="toggleRaysBtn" class="mobile-tool-btn" title="Toggle third ray"><i class="ph ph-ray text-amber-400 text-lg"></i></button>
+        <button id="resetBtn" class="mobile-tool-btn" title="Reset"><i class="ph ph-arrow-counter-clockwise text-lg"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="elementSelector" aria-label="Optical element">
+    <button data-type="concave-mirror" class="element-btn active">Concave Mirror</button>
+    <button data-type="convex-mirror" class="element-btn">Convex Mirror</button>
+    <button data-type="plane-mirror" class="element-btn">Plane Mirror</button>
+    <button data-type="convex-lens" class="element-btn">Convex Lens</button>
+    <button data-type="concave-lens" class="element-btn">Concave Lens</button>
+  </nav>
+
+  <main class="mobile-main">
+    <section class="diagram-card" aria-label="Interactive ray diagram">
+      <div class="diagram-legend">
+        <span class="legend-chip"><span class="text-amber-400">●</span> Incident</span>
+        <span class="legend-chip"><span class="text-emerald-400">●</span> Reflected / Refracted</span>
+        <span class="legend-chip"><span class="text-rose-400">┄</span> Virtual</span>
+      </div>
+      <div id="canvasContainer"><canvas id="opticsCanvas"></canvas></div>
+      <div class="zoom-tools">
+        <button id="zoomOutBtn" title="Zoom out"><i class="ph ph-minus"></i></button>
+        <span id="zoomLabel" class="text-[10px] font-mono text-slate-400 px-1">100%</span>
+        <button id="zoomInBtn" title="Zoom in"><i class="ph ph-plus"></i></button>
+      </div>
+    </section>
+
+    <section class="mobile-card">
+      <div class="section-heading"><span><i class="ph-bold ph-bookmarks text-sky-400 mr-1"></i><span id="presetSectionTitle">6 Standard Object Positions</span></span><span id="activeCaseBadge" class="normal-case tracking-normal text-[10px] font-semibold text-sky-300 bg-sky-500/10 border border-sky-500/30 rounded-full px-2 py-1">Custom</span></div>
+      <div id="presetsGrid"></div>
+    </section>
+
+    <section class="mobile-card image-location">
+      <div class="section-heading mb-2"><span><i class="ph-bold ph-map-pin text-sky-400 mr-1"></i>Where Image Is Formed</span><span id="imageLocationBadge">At C</span></div>
+      <p id="imageLocationDesc">Image position will appear here.</p>
+    </section>
+
+    <section class="mobile-card">
+      <h2 class="section-heading"><span><i class="ph-bold ph-sliders text-sky-400 mr-1"></i>Optical Parameters</span></h2>
+      <div class="parameter">
+        <div class="parameter-line"><label for="objDistSlider">Object Distance |u|</label><span id="objDistVal" class="parameter-value">30.0 cm</span></div>
+        <input type="range" id="objDistSlider" min="2" max="90" step="0.5" value="30">
+        <div class="range-ends"><span>Near (2 cm)</span><span>Far (90 cm)</span></div>
+      </div>
+      <div class="parameter" id="focalLengthControl">
+        <div class="parameter-line"><label for="focalSlider">Focal Length |f|</label><span id="focalVal" class="parameter-value">15.0 cm</span></div>
+        <input type="range" id="focalSlider" min="8" max="35" step="0.5" value="15">
+        <div class="range-ends"><span>8 cm</span><span>35 cm</span></div>
+      </div>
+      <div class="parameter">
+        <div class="parameter-line"><label for="objHeightSlider">Object Height h₀</label><span id="objHeightVal" class="parameter-value">6.0 cm</span></div>
+        <input type="range" id="objHeightSlider" min="1.5" max="14" step="0.5" value="6">
+        <div class="range-ends"><span>1.5 cm</span><span>14 cm</span></div>
+      </div>
+      <div class="parameter">
+        <div class="parameter-line"><label for="apertureSlider">Mirror / Lens Aperture</label><span id="apertureVal" class="parameter-value">24 cm</span></div>
+        <input type="range" id="apertureSlider" min="14" max="34" step="1" value="24">
+        <div class="range-ends"><span>14 cm</span><span>34 cm</span></div>
+      </div>
+    </section>
+
+    <section class="mobile-card">
+      <div class="section-heading"><span><i class="ph-bold ph-chart-line-up text-emerald-400 mr-1"></i>Image Characteristics</span><span id="formulaTag" class="normal-case tracking-normal text-[9px] font-mono text-slate-400 bg-slate-800 rounded px-2 py-1">1/f = 1/v + 1/u</span></div>
+      <div class="property-grid">
+        <div class="property-box"><div class="property-label">Nature & Orientation</div><div id="natureVal" class="text-emerald-400">Real & Inverted</div></div>
+        <div class="property-box"><div class="property-label">Relative Size</div><div id="relativeSizeVal" class="text-sky-400">Same Size (1.00×)</div></div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span>u (Object)</span><span id="statU">-30.0 cm</span></div>
+        <div class="metric"><span>v (Image)</span><span id="statV">-30.0 cm</span></div>
+        <div class="metric"><span>f (Focal)</span><span id="statF">-15.0 cm</span></div>
+        <div class="metric"><span>R (2f)</span><span id="statR">-30.0 cm</span></div>
+        <div class="metric"><span>hᵢ (Height)</span><span id="statHi">-6.0 cm</span></div>
+        <div class="metric"><span>m (Magnification)</span><span id="statM">-1.00×</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mobile-footer">OpticalLab · Designed & Developed by <span class="text-sky-400 font-semibold">Arnav Pathi</span></footer>
+
+  <script src="./optics.js"></script>
+  <script src="./renderer.js"></script>
+  <script src="./main.js"></script>
+  <script src="./pwa.js"></script>
+</body>
+</html>
