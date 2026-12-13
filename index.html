@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpticalLab — Ray Diagram Simulator</title>
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="OpticalLab – Ray Diagram Simulator">
+    <meta property="og:description" content="Explore mirrors, lenses and ray diagrams through an interactive physics simulator.">
+    <meta property="og:image" content="https://arnavpathi1472013-tech.github.io/OpticalLab/logo.png">
+    <meta property="og:url" content="https://arnavpathi1472013-tech.github.io/OpticalLab/">
+    <meta property="og:image:alt" content="OpticalLab geometric optics logo">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <!-- Progressive Web App -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#090d16">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="OpticalLab">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    
+    <!-- App Logo for Browser Tab (Favicon), Mobile Home Screen & Link Previews -->
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <meta property="og:title" content="OpticalLab — Ray Diagram Simulator">
+    <meta property="og:description" content="Interactive Geometric Optics Simulator for Mirrors & Lenses">
+    <meta property="og:image" content="logo.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, JetBrains Mono & Space Grotesk -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500/30">
+
+    <!-- Welcome Launch Popup Modal -->
+    <div id="welcomeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md transition-opacity duration-300">
+        <div class="relative w-full max-w-md bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl text-center overflow-hidden">
+            <!-- Subtle Background Glow -->
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Close Button -->
+            <button id="closeWelcomeBtn" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors" title="Close">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+
+            <!-- Project Logo -->
+            <div class="relative mx-auto w-24 h-24 sm:w-28 sm:h-28 mb-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 p-2 shadow-lg flex items-center justify-center">
+                <img src="logo.png" alt="OpticalLab Logo" class="w-full h-full object-contain rounded-xl">
+            </div>
+
+            <!-- Animated Gradient Hero Title -->
+            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight hero-gradient-text mb-1.5">
+                OpticalLab
+            </h2>
+
+            <!-- Styled Author Credit -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/25 mb-4">
+                <i class="ph-fill ph-sparkle text-sky-400 text-xs"></i>
+                <span class="font-display text-xs sm:text-sm font-semibold tracking-wide author-gradient-text">
+                    Made by Arnav Pathi
+                </span>
+            </div>
+
+            <!-- Project Description -->
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+                An interactive geometric optics simulator designed to visualize real-time ray diagrams for <span class="text-sky-300 font-medium">Concave, Convex & Plane Mirrors</span> as well as <span class="text-amber-300 font-medium">Convex & Concave Lenses</span> using the New Cartesian Sign Convention.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center gap-3 mt-6">
+
+    <button
+        id="launchSimBtn"
+        class="flex-1 w-full px-5 py-3 rounded-xl bg-sky-500 text-slate-950 font-bold hover:bg-sky-400 transition-all"
+    >
+        <i class="ph-bold ph-play-circle mr-2"></i>
+        Launch Simulation
+    </button>
+
+    <span class="text-xs font-bold text-slate-500 tracking-widest">
+        OR
+    </span>
+
+    <button
+        id="installWelcomeBtn"
+        class="flex-1 w-full px-5 py-3 rounded-xl border border-sky-400/50 bg-sky-500/10 text-sky-300 font-bold hover:bg-sky-500/20 transition-all"
+    >
+        <i class="ph-bold ph-download-simple mr-2"></i>
+        Install App
+    </button>
+
+</div>
+
+    <!-- Header -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+         <div class="flex items-center gap-3">
+    <button
+        id="installAppBtn"
+        hidden
+        class="px-3 py-2 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs hover:bg-sky-400 transition-colors"
+    >
+        <i class="ph-bold ph-download-simple"></i>
+        Install
+    </button>
+            <div>
+                <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-tight">
+                    OpticalLab <span class="text-sky-400 font-normal">Ray Simulator</span>
+                </h1>
+                <p class="text-[11px] text-slate-400 font-medium">
+                    Made by <span class="text-sky-300 font-semibold">Arnav Pathi</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Optical Element Selector Pills -->
+        <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full" id="elementSelector">
+            <button data-type="concave-mirror" class="element-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-sky-500 text-slate-950 shadow-sm">
+                Concave Mirror
+            </button>
+            <button data-type="convex-mirror" class="element-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all whitespace-nowrap">
+                Convex Mirror
+            </button>
+            <button data-type="plane-mirror" class="element-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all whitespace-nowrap">
+                Plane Mirror
+            </button>
+            <div class="w-[1px] h-5 bg-slate-800 mx-1"></div>
+            <button data-type="convex-lens" class="element-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all whitespace-nowrap">
+                Convex Lens
+            </button>
+            <button data-type="concave-lens" class="element-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all whitespace-nowrap">
+                Concave Lens
+            </button>
+        </div>
+
+        <!-- Quick Display Toggles -->
+        <div class="flex items-center gap-2">
+            <button id="openAboutBtn" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-sky-400 border border-slate-700/80 transition-colors" title="About OpticalLab">
+                <i class="ph ph-info text-lg"></i>
+            </button>
+            <button id="toggleGridBtn" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-sky-400 border border-slate-700/80 transition-colors" title="Toggle Grid & Rulers">
+                <i class="ph ph-grid-four text-lg"></i>
+            </button>
+            <button id="toggleRaysBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/80 text-xs font-medium flex items-center gap-1.5 transition-colors" title="Toggle 3rd Ray">
+                <i class="ph ph-ray text-amber-400 text-base"></i>
+                <span class="hidden md:inline">3rd Ray</span>
+            </button>
+            <button id="resetBtn" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition-colors" title="Reset Parameters">
+                <i class="ph ph-arrow-counter-clockwise text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- Left / Top: Interactive Canvas Area -->
+        <div class="flex-1 flex flex-col relative bg-slate-950 min-h-[380px] sm:min-h-[460px] lg:min-h-0">
+            
+            <!-- Canvas Overlay Legend & Drag Hint -->
+            <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 pointer-events-none">
+                <div class="bg-slate-900/85 backdrop-blur-md border border-slate-800/90 px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-3 shadow-lg">
+                    <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Incident Ray</span>
+                    <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Reflected/Refracted</span>
+                    <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-0.5 border-t-2 border-dashed border-rose-400 inline-block"></span> Virtual Ray</span>
+                </div>
+            </div>
+
+            <!-- Interactive Drag Tip -->
+            <div class="absolute bottom-3 left-3 z-10 pointer-events-none hidden sm:flex items-center gap-1.5 bg-slate-900/75 backdrop-blur px-2.5 py-1 rounded-md border border-slate-800/80 text-[11px] text-slate-400">
+                <i class="ph ph-hand-grabbing text-sky-400"></i> Drag the blue Object arrow directly on canvas to move or resize
+            </div>
+
+            <!-- Zoom Controls -->
+            <div class="absolute bottom-3 right-3 z-10 flex items-center gap-1 bg-slate-900/85 backdrop-blur border border-slate-800 p-1 rounded-lg shadow-lg">
+                <button id="zoomOutBtn" class="p-1.5 hover:bg-slate-800 rounded text-slate-300 hover:text-white transition-colors" title="Zoom Out">
+                    <i class="ph ph-minus text-sm"></i>
+                </button>
+                <span id="zoomLabel" class="text-[11px] font-mono px-1.5 text-slate-400">100%</span>
+                <button id="zoomInBtn" class="p-1.5 hover:bg-slate-800 rounded text-slate-300 hover:text-white transition-colors" title="Zoom In">
+                    <i class="ph ph-plus text-sm"></i>
+                </button>
+            </div>
+
+            <!-- HTML5 Canvas -->
+            <div id="canvasContainer" class="w-full h-full flex-1 relative overflow-hidden cursor-crosshair">
+                <canvas id="opticsCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Right / Bottom: Controls & Real-time Analytics Panel -->
+        <aside class="w-full lg:w-[400px] xl:w-[430px] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col overflow-y-auto max-h-[55vh] lg:max-h-[calc(100vh-93px)]">
+            
+            <div class="p-4 space-y-5">
+
+                <!-- 6 Preset Positions Section -->
+                <section class="bg-slate-950/60 border border-slate-800/90 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i class="ph-bold ph-bookmarks text-sky-400"></i>
+                            <span id="presetSectionTitle">6 Standard Object Positions</span>
+                        </h2>
+                        <span id="activeCaseBadge" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                            Custom
+                        </span>
+                    </div>
+                    <div id="presetsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
+                        <!-- Dynamically populated preset buttons -->
+                    </div>
+                </section>
+
+                <!-- Dedicated Section: Where Image Is Formed -->
+                <section class="bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-slate-950 border border-sky-500/30 rounded-xl p-3.5 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                            <i class="ph-bold ph-map-pin text-sky-400"></i> Where Image Is Formed
+                        </h2>
+                        <span id="imageLocationBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-200 border border-sky-400/30">
+                            At Center of Curvature (C)
+                        </span>
+                    </div>
+                    <p id="imageLocationDesc" class="text-xs text-slate-200 leading-relaxed">
+                        Image is formed right at the Center of Curvature (C), inverted and equal in size.
+                    </p>
+                </section>
+
+                <!-- Sliders Control Section -->
+                <section class="bg-slate-950/60 border border-slate-800/90 rounded-xl p-3.5 space-y-4">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i class="ph-bold ph-sliders text-sky-400"></i> Optical Parameters
+                    </h2>
+
+                    <!-- Object Distance (u) Slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="objDistSlider" class="text-xs font-medium text-slate-300">Object Distance (<span class="font-mono text-sky-400">|u|</span>)</label>
+                            <div class="flex items-center gap-1">
+                                <span id="objDistVal" class="font-mono text-xs font-semibold text-white bg-slate-800 px-2 py-0.5 rounded">30.0 cm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="objDistSlider" min="2" max="90" step="0.5" value="30" class="w-full">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+                            <span>Near Pole (2cm)</span>
+                            <span>Far (90cm)</span>
+                        </div>
+                    </div>
+
+                    <!-- Focal Length (f) Slider -->
+                    <div id="focalLengthControl">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="focalSlider" class="text-xs font-medium text-slate-300">Focal Length (<span class="font-mono text-amber-400">|f|</span>) & Curvature</label>
+                            <span id="focalVal" class="font-mono text-xs font-semibold text-amber-300 bg-slate-800 px-2 py-0.5 rounded">15.0 cm</span>
+                        </div>
+                        <input type="range" id="focalSlider" min="8" max="35" step="0.5" value="15" class="w-full">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+                            <span>High Curve (8cm)</span>
+                            <span>Flat Curve (35cm)</span>
+                        </div>
+                    </div>
+
+                    <!-- Object Height (h_o) Slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="objHeightSlider" class="text-xs font-medium text-slate-300">Object Size / Height (<span class="font-mono text-indigo-400">h₀</span>)</label>
+                            <span id="objHeightVal" class="font-mono text-xs font-semibold text-indigo-300 bg-slate-800 px-2 py-0.5 rounded">6.0 cm</span>
+                        </div>
+                        <input type="range" id="objHeightSlider" min="1.5" max="14" step="0.5" value="6" class="w-full">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+                            <span>Small (1.5cm)</span>
+                            <span>Tall (14cm)</span>
+                        </div>
+                    </div>
+
+                    <!-- Aperture / Lens-Mirror Diameter Slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="apertureSlider" class="text-xs font-medium text-slate-300">Mirror / Lens Aperture Size</label>
+                            <span id="apertureVal" class="font-mono text-xs font-semibold text-slate-300 bg-slate-800 px-2 py-0.5 rounded">24 cm</span>
+                        </div>
+                        <input type="range" id="apertureSlider" min="14" max="34" step="1" value="24" class="w-full">
+                    </div>
+                </section>
+
+                <!-- Real-Time Optical Readout & Image Properties -->
+                <section class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-xl p-3.5 shadow-inner">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i class="ph-bold ph-chart-line-up text-emerald-400"></i> Image Characteristics
+                        </h2>
+                        <span id="formulaTag" class="text-[10px] font-mono text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded">1/f = 1/v + 1/u</span>
+                    </div>
+
+                    <!-- Nature Badges -->
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Nature & Orientation</div>
+                            <div id="natureVal" class="text-xs sm:text-sm font-bold text-emerald-400">Real & Inverted</div>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Relative Size</div>
+                            <div id="relativeSizeVal" class="text-xs sm:text-sm font-bold text-sky-400">Same Size (1.00×)</div>
+                        </div>
+                    </div>
+
+                    <!-- Cartesian Sign Convention Metrics Table -->
+                    <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs bg-slate-950/70 p-3 rounded-lg border border-slate-800/80 font-mono">
+                        <div class="flex justify-between items-center border-b border-slate-800/60 pb-1">
+                            <span class="text-slate-400" title="Object Position (Cartesian)">u (Obj):</span>
+                            <span id="statU" class="text-sky-300 font-semibold">-30.0 cm</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-slate-800/60 pb-1">
+                            <span class="text-slate-400" title="Image Position (Cartesian)">v (Img):</span>
+                            <span id="statV" class="text-emerald-300 font-semibold">-30.0 cm</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-slate-800/60 pb-1">
+                            <span class="text-slate-400" title="Focal Length (Cartesian)">f (Focal):</span>
+                            <span id="statF" class="text-amber-300 font-semibold">-15.0 cm</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-slate-800/60 pb-1">
+                            <span class="text-slate-400" title="Radius of Curvature">R (2f):</span>
+                            <span id="statR" class="text-slate-300 font-semibold">-30.0 cm</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400" title="Image Height">hᵢ (Height):</span>
+                            <span id="statHi" class="text-rose-300 font-semibold">-6.0 cm</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400" title="Linear Magnification">m (Mag):</span>
+                            <span id="statM" class="text-purple-300 font-semibold">-1.00×</span>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900/95 border-t border-slate-800 px-4 py-2 text-center sm:flex sm:items-center sm:justify-between text-[11px] text-slate-400 z-20">
+        <div>
+            <span class="font-semibold text-slate-200">OpticalLab</span> — Interactive Ray Diagram Simulator
+        </div>
+        <div class="mt-0.5 sm:mt-0">
+            Designed & Developed by <span class="font-semibold text-sky-400">Arnav Pathi</span>
+        </div>
+    </footer>
+
+    <!-- Modular Simulation Scripts -->
+    <script src="optics.js"></script>
+    <script src="renderer.js"></script>
+    <script src="main.js"></script>
+    <script src="pwa.js"></script>
+    
+</body>
+</html>
